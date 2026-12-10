@@ -4,8 +4,8 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { getAllModelConfigurations, getDailyLimits, getQuotaHashSecret } from "@/lib/model/config";
 import { getModelTestMessages } from "@/lib/model/prompts";
-import { callModel } from "@/lib/model/providers";
-import { finishModelCall, reserveModelCall } from "@/lib/model/quota";
+import { runLoggedModelCall } from "@/lib/model/gateway";
+import { DailyModelLimitError } from "@/lib/model/quota";
 import { modelTestRequestSchema } from "@/lib/shared/model";
 
 export const runtime = "nodejs";
@@ -43,34 +43,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
     }
     const userKeyHash = createHmac("sha256", getQuotaHashSecret()).update(visitorId).digest("hex");
-    const requestId = await reserveModelCall({
-      userKeyHash,
+    const { requestId, durationMs } = await runLoggedModelCall(role, configuration, userKeyHash, getModelTestMessages(role), { limits });
+    return NextResponse.json({
+      ok: true,
       role,
-      configuration,
-      userDailyLimit: limits.perUser,
-      totalDailyLimit: limits.total
+      provider: configuration.provider,
+      model: configuration.model,
+      promptVersion: configuration.promptVersion,
+      requestId,
+      durationMs
     });
-    const startedAt = Date.now();
-
-    try {
-      await callModel(configuration, getModelTestMessages(role));
-      await finishModelCall(requestId, "succeeded");
-      return NextResponse.json({
-        ok: true,
-        role,
-        provider: configuration.provider,
-        model: configuration.model,
-        promptVersion: configuration.promptVersion,
-        requestId,
-        durationMs: Date.now() - startedAt
-      });
-    } catch (error) {
-      await finishModelCall(requestId, "failed").catch(() => undefined);
-      throw error;
-    }
   } catch (error) {
     const message = error instanceof Error ? error.message : "The model gateway could not complete the request.";
-    if (message.includes("Daily model limit")) return errorResponse(message, 429);
+    if (error instanceof DailyModelLimitError) return errorResponse(message, 429);
     if (message.startsWith("Missing required server configuration:") || error instanceof ZodError) {
       return errorResponse("The model gateway is not fully configured.", 503);
     }

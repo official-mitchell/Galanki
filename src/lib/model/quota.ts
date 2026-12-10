@@ -9,6 +9,8 @@ interface ReservationInput {
   totalDailyLimit: number;
 }
 
+export class DailyModelLimitError extends Error {}
+
 function headers(serviceRoleKey: string): Record<string, string> {
   return {
     apikey: serviceRoleKey,
@@ -38,8 +40,8 @@ export async function reserveModelCall(input: ReservationInput): Promise<string>
     const message = typeof body === "object" && body !== null && "message" in body && typeof body.message === "string"
       ? body.message
       : "Unable to reserve a model call.";
-    if (message.includes("user_daily_limit_reached")) throw new Error("Daily model limit reached for this visitor.");
-    if (message.includes("total_daily_limit_reached")) throw new Error("Daily model limit reached for Galanki.");
+    if (message.includes("user_daily_limit_reached")) throw new DailyModelLimitError("Daily model limit reached for this visitor.");
+    if (message.includes("total_daily_limit_reached")) throw new DailyModelLimitError("Daily model limit reached for Galanki.");
     throw new Error("Unable to reserve a model call.");
   }
   if (typeof body !== "string" || !body) throw new Error("The model call reservation was not returned.");

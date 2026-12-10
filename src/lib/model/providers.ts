@@ -34,7 +34,7 @@ function readAnthropicContent(body: unknown): string {
   return textBlock.text;
 }
 
-export async function callModel(configuration: ModelConfiguration, messages: ModelMessage[]): Promise<string> {
+export async function callModel(configuration: ModelConfiguration, messages: ModelMessage[], maxTokens = 512): Promise<string> {
   const { provider, model, apiKey } = configuration;
   if (provider === "anthropic") {
     const system = messages.filter((message) => message.role === "system").map((message) => message.content).join("\n\n");
@@ -47,7 +47,7 @@ export async function callModel(configuration: ModelConfiguration, messages: Mod
       },
       body: JSON.stringify({
         model,
-        max_tokens: 512,
+        max_tokens: maxTokens,
         system,
         messages: messages.filter((message) => message.role !== "system").map(({ role, content }) => ({ role, content }))
       }),
@@ -62,7 +62,7 @@ export async function callModel(configuration: ModelConfiguration, messages: Mod
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, max_tokens: 512 }),
+    body: JSON.stringify({ model, messages, max_tokens: maxTokens }),
     signal: AbortSignal.timeout(30_000)
   });
   return readOpenAiContent(await readResponse(response));

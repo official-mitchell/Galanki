@@ -29,3 +29,9 @@ Daily user and total limits are positive integers chosen by the owner. The Supab
 ## PWA and practice preview
 
 The installable shell registers a service worker, caches the app home screen for offline launch, and uses the global slab-serif theme. The practice flow currently uses three clearly labeled sample cards. Progress and review scheduling are not persisted yet. Sound feedback can be switched off and respects the browser's reduced-motion preference.
+
+## Markdown import
+
+Set a server-only `MARKDOWN_IMPORT_TOKEN` and apply the migrations. Send JSON with `title` and `markdown` to `POST /api/import/markdown` using `Authorization: Bearer <MARKDOWN_IMPORT_TOKEN>`. The endpoint accepts one document of up to 12,000 characters and returns its source ID and the numbers of chunks and claims.
+
+Galanki extracts verbatim claims using the configured SPEC model and stores each claim with a reference to its chunk. An exact reimport after normalizing line endings and a leading byte-order mark returns the original source and skips extraction. The first successful import supplies the stored title.
