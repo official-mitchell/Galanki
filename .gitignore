@@ -23,3 +23,6 @@ yarn-debug.log*
 yarn-error.log*
 *.tsbuildinfo
 .DS_Store
+
+# Local synthesis regression fixtures
+/tests/fixtures/local/
