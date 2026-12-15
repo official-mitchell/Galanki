@@ -1,29 +1,12 @@
+import { extractedClaimSchema, importResultSchema, markdownImportSchema } from "@/lib/shared/markdown";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { getModelConfiguration, getQuotaHashSecret, getSupabaseServerConfiguration } from "@/lib/model/config";
 import { runLoggedModelCall } from "@/lib/model/gateway";
 
 const maxChunkLength = 1800;
-const claimSchema = z.object({
-  position: z.number().int().nonnegative(),
-  statement: z.string().trim().min(1).max(500)
-});
-const extractionSchema = z.object({ claims: z.array(claimSchema).max(24) });
-const importResultSchema = z.object({
-  sourceId: z.uuid(),
-  chunkCount: z.number().int().positive(),
-  claimCount: z.number().int().nonnegative(),
-  duplicate: z.boolean()
-});
-
-export const markdownImportSchema = z.object({
-  title: z.string().trim().min(1).max(200).refine((value) => !value.includes("\0")),
-  markdown: z.string().max(12000)
-    .transform((value) => value.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"))
-    .refine((value) => value.trim().length > 0 && !value.includes("\0"))
-});
-
-type Claim = z.infer<typeof claimSchema>;
+const extractionSchema = z.object({ claims: z.array(extractedClaimSchema).max(24) });
+type Claim = z.infer<typeof extractedClaimSchema>;
 type MarkdownDocument = z.infer<typeof markdownImportSchema>;
 
 function splitMarkdown(markdown: string): string[] {

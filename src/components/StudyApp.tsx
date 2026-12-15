@@ -1,30 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { studyDeckSchema, type StudyDeck } from "@/lib/shared/entities";
+import { useEffect, useMemo, useState } from "react";
 
 type Screen = "home" | "practice" | "complete";
 type AnswerFeedback = "got_it" | "again" | null;
-
-const cards = [
-  {
-    topic: "Progressive web apps",
-    question: "What can a service worker help a web app do?",
-    answer: "It can intercept network requests and make key parts of the app available offline.",
-    source: "Sample notes · Service workers"
-  },
-  {
-    topic: "The water cycle",
-    question: "What happens during evaporation?",
-    answer: "Liquid water changes into water vapor and moves into the air.",
-    source: "Sample notes · Water cycle"
-  },
-  {
-    topic: "TypeScript",
-    question: "What does a type checker help catch?",
-    answer: "It can catch mismatches between the values your code uses and the shapes it expects.",
-    source: "Sample notes · Static types"
-  }
-];
 
 function playNotes(notes: number[]) {
   if (typeof window === "undefined") return;
@@ -50,7 +30,8 @@ function playNotes(notes: number[]) {
   window.setTimeout(() => void context.close(), notes.length * 150 + 500);
 }
 
-export function StudyApp() {
+export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
+  const cards = useMemo(() => studyDeckSchema.parse(initialCards), [initialCards]);
   const [screen, setScreen] = useState<Screen>("home");
   const [cardIndex, setCardIndex] = useState(0);
   const [answerVisible, setAnswerVisible] = useState(false);

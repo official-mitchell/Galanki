@@ -35,3 +35,24 @@ The installable shell registers a service worker, caches the app home screen for
 Set a server-only `MARKDOWN_IMPORT_TOKEN` and apply the migrations. Send JSON with `title` and `markdown` to `POST /api/import/markdown` using `Authorization: Bearer <MARKDOWN_IMPORT_TOKEN>`. The endpoint accepts one document of up to 12,000 characters and returns its source ID and the numbers of chunks and claims.
 
 Galanki extracts verbatim claims using the configured SPEC model and stores each claim with a reference to its chunk. An exact reimport after normalizing line endings and a leading byte-order mark returns the original source and skips extraction. The first successful import supplies the stored title.
+
+## Phase 1 data contracts (MAX-1456)
+
+The nine persisted row schemas in `src/lib/shared/entities.ts` follow the dev
+knowledge-base migration. They validate row shape, including required references.
+PostgreSQL enforces reference existence, uniqueness and append-only attempts.
+
+- The server page and client StudyApp both parse the same nonempty sample deck.
+  It uses the item question and answer, node title and source title rules.
+  These cards contain labels, and carry no persisted item, node or source IDs.
+- The Markdown route and importer share request, extraction and result contracts
+  in `src/lib/shared/markdown.ts`. Extraction uses a chunk position until the
+  database assigns the claim a chunk ID. The importer checks the quoted passage.
+  The browser has no Markdown upload or claim editor.
+- No complete source, chunk, claim, node, edge, module, objective, item or attempt
+  row crosses into the client yet. Graph and curriculum data have no client
+  views. Practice uses samples and keeps ratings in memory. The model-test API
+  is server-only. Client coverage of all nine entities remains open.
+
+Run `npm test` to validate rows from disposable PostgreSQL, the practice and
+import contracts, and quota behavior with a stub provider.

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { importMarkdown, markdownImportSchema } from "@/lib/import/markdown";
+import { markdownImportSchema } from "@/lib/shared/markdown";
+import { importMarkdown } from "@/lib/import/markdown";
 import { DailyModelLimitError } from "@/lib/model/quota";
 
 export const runtime = "nodejs";
