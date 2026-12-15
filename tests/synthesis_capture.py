@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from itertools import groupby
 from pathlib import Path
 
 
@@ -20,6 +21,16 @@ TIMESTAMP = re.compile(r"\d{1,2}/\d{1,2}/\d{4}, \d{1,2}:\d{2}:\d{2} [AP]M(?: · 
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 RULE = re.compile(r" {0,3}(?:-{3,}|\*{3,}|_{3,})\s*")
 PROVENANCE = re.compile(r"\s+[💡🔬🛠️📖]+$")
+DEFINITION = re.compile(r"^\*\*(?P<term>[^*\n]+)\*\*\s+\\?\([a-z]+\.\)", re.I)
+QUALIFICATION = re.compile(
+    r"\b(?:conditional (?:on|upon)|depends? on|only (?:if|when)|intensified when|"
+    r"can counteract|does not imply)\b",
+    re.I,
+)
+APPLICATION = re.compile(r"\bapply\s+\*\*([^*\n]+)\*\*", re.I)
+TEST_HEADING = re.compile(r"\b(?:test|check)\s*[.?!]?$", re.I)
+SCENARIO = re.compile(r"^(?:Imagine|Consider|Suppose)\b", re.I)
+CONSEQUENCE = re.compile(r"^(?:If|Unless)\b", re.I)
 EDITS = (
     ("replace", re.compile(
         r"\b(?P<term>[\w-]+) (?:was|must(?:'ve| have) been) a miss?pelling\.\s+"
@@ -96,6 +107,74 @@ def term_key(value):
     return PROVENANCE.sub("", value).strip(' *_"“”`').casefold()
 
 
+def definition_qualifications(blocks, current):
+    """Link a definition to an immediately following caveat in its own section."""
+    qualifications = {}
+    for index in sorted(current):
+        definition = blocks[index]
+        if not DEFINITION.match(definition["text"]) or index + 1 == len(blocks):
+            continue
+        following = blocks[index + 1]
+        if (following["role"] == "assistant" and following["turn"] == definition["turn"]
+                and following["section"] == definition["section"]
+                and not FENCE.match(following["text"])
+                and QUALIFICATION.search(following["text"])):
+            qualifications[index] = index + 1
+    return qualifications
+
+
+def concept_key(term):
+    return term_key(term).removeprefix("principle of ")
+
+
+def test_passages(section):
+    """Select the scenario, its question, and the immediate failure condition."""
+    start = next((i for i, (_, block) in enumerate(section) if SCENARIO.match(block["text"])), None)
+    if start is None:
+        return []
+    for end in range(start + 1, len(section)):
+        if section[end][1]["text"].rstrip("* \t").endswith("?"):
+            end += 1
+            if end < len(section) and CONSEQUENCE.match(section[end][1]["text"]):
+                end += 1
+            return [index for index, _ in section[start:end]]
+    return []
+
+
+def definition_tests(blocks, current, state):
+    """Link named applications and diagnostic tests under the same parent heading."""
+    definitions = {}
+    for index in sorted(current):
+        if match := DEFINITION.match(blocks[index]["text"]):
+            term = match["term"]
+            revised_turn = state.get(term_key(term), (None, 0))[1]
+            definitions[concept_key(term)] = (index, revised_turn)
+
+    applications = {}
+    tests = []
+    for (role, turn, headings), section in groupby(
+        enumerate(blocks),
+        key=lambda item: (item[1]["role"], item[1]["turn"], tuple(item[1]["section"])),
+    ):
+        if role != "assistant" or len(headings) < 2:
+            continue
+        section = list(section)
+        sibling_applications = applications.setdefault((turn, headings[:-1]), {})
+        if len(sibling_applications) == 1 and TEST_HEADING.search(headings[-1]):
+            concept, application = next(iter(sibling_applications.items()))
+            if linked := definitions.get(concept):
+                definition, revised_turn = linked
+                if turn > revised_turn and (passages := test_passages(section)):
+                    tests.append({"definition": definition, "application": application, "passages": passages})
+
+        for index, block in section:
+            if FENCE.match(block["text"]):
+                continue
+            for match in APPLICATION.finditer(block["text"]):
+                sibling_applications[concept_key(match[1])] = index
+    return tests
+
+
 def apply_corrections(blocks, leads):
     """Resolve explicit, in-document editorial changes to known headings."""
     lead_terms = {
@@ -151,9 +230,17 @@ def apply_corrections(blocks, leads):
         section = (block["turn"], tuple(block["section"]))
         if block["role"] == "assistant" and section in revised_sections:
             current.add(index)
+    qualifications = definition_qualifications(blocks, current)
+    tests = definition_tests(blocks, current, state)
+    current.update(qualifications.values())
+    for test in tests:
+        current.add(test["application"])
+        current.update(test["passages"])
     return {
         "current": sorted(current),
         "correction_evidence": sorted({edit["passage"] for edit in edits}),
+        "qualifications": qualifications,
+        "tests": tests,
         "edits": edits,
     }
 
