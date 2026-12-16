@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "review/galanki-practice-schema": false
+    }
+  }
+}
