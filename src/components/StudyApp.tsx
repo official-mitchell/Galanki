@@ -1,8 +1,10 @@
 "use client";
 
-import { studyDeckSchema, type StudyDeck } from "@/lib/shared/entities";
 import { useEffect, useMemo, useState } from "react";
+import type { StudyDeck } from "@/lib/shared/entities";
+import { loadPracticeDeck, sampleCards, sampleLessonId, samplePracticeSource, type PracticeDeck, type PracticeSource } from "../lib/practice/deck";
 
+type LoadState = { status: "loading" | "error" } | { status: "ready"; deck: PracticeDeck };
 type Screen = "home" | "practice" | "complete";
 type AnswerFeedback = "got_it" | "again" | null;
 
@@ -30,9 +32,20 @@ function playNotes(notes: number[]) {
   window.setTimeout(() => void context.close(), notes.length * 150 + 500);
 }
 
-export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
-  const cards = useMemo(() => studyDeckSchema.parse(initialCards), [initialCards]);
-  const [screen, setScreen] = useState<Screen>("home");
+export function StudyApp({ cards = sampleCards, source, lessonId = sampleLessonId }: {
+  cards?: StudyDeck;
+  source?: PracticeSource;
+  lessonId?: string;
+}) {
+  const sample = useMemo(() => samplePracticeSource(cards), [cards]);
+  return <StudySession key={lessonId} sample={sample} source={source ?? sample} lessonId={lessonId} />;
+}
+
+function StudySession({ source, lessonId, sample }: { sample: PracticeSource; source: PracticeSource; lessonId: string }) {
+  const [activeLesson, setActiveLesson] = useState(lessonId);
+  const activeSource = activeLesson === lessonId ? source : sample;
+  const [load, setLoad] = useState<LoadState>({ status: "loading" });
+  const [screen, setScreen] = useState<Screen>(lessonId === sampleLessonId ? "home" : "practice");
   const [cardIndex, setCardIndex] = useState(0);
   const [answerVisible, setAnswerVisible] = useState(false);
   const [feedback, setFeedback] = useState<AnswerFeedback>(null);
@@ -42,8 +55,25 @@ export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
     setSoundOn(window.localStorage.getItem("galanki-sound") !== "off");
   }, []);
 
+  useEffect(() => {
+    if (screen !== "practice") return;
+    let active = true;
+    setLoad({ status: "loading" });
+    setCardIndex(0);
+    setAnswerVisible(false);
+    setFeedback(null);
+    loadPracticeDeck(activeSource, activeLesson).then(
+      (deck) => { if (active) setLoad({ status: "ready", deck }); },
+      () => { if (active) setLoad({ status: "error" }); }
+    );
+    return () => { active = false; };
+  }, [screen, activeSource, activeLesson]);
+
+  const cards = load.status === "ready" ? load.deck.cards : [];
   const card = cards[cardIndex];
   const cardsSeen = Math.min(cardIndex + (answerVisible ? 1 : 0), cards.length);
+
+  const ideaLabel = activeLesson === sampleLessonId ? "sample idea" : "idea";
 
   function setSound(enabled: boolean) {
     setSoundOn(enabled);
@@ -51,9 +81,8 @@ export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
   }
 
   function startSession() {
-    setCardIndex(0);
-    setAnswerVisible(false);
-    setFeedback(null);
+    setActiveLesson(sampleLessonId);
+    setLoad({ status: "loading" });
     setScreen("practice");
   }
 
@@ -160,13 +189,23 @@ export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
           </section>
         )}
 
-        {screen === "practice" && (
+        {screen === "practice" && !card && (
+          <section className="practice-screen">
+            <p role={load.status === "error" ? "alert" : "status"}>
+              {load.status === "loading" ? "Loading practice…" :
+                load.status === "error" ? "Unable to load this lesson." : "This lesson has no practice cards yet."}
+            </p>
+            <button type="button" onClick={() => setScreen("home")}>Back to home</button>
+          </section>
+        )}
+
+        {screen === "practice" && load.status === "ready" && card && (
           <section className="practice-screen page-enter" aria-labelledby="practice-title">
             <div className="practice-topline">
               <button className="back-button" type="button" onClick={() => setScreen("home")} aria-label="Back to home">←</button>
-              <div className="session-progress-label"><span>THE WEB, AT WORK</span><strong>{cardIndex + 1} <i>/</i> {cards.length}</strong></div>
+              <div className="session-progress-label"><span>{load.deck.title}</span><strong>{cardIndex + 1} <i>/</i> {cards.length}</strong></div>
               <div className="session-dots" aria-label={"Question " + (cardIndex + 1) + " of " + cards.length}>
-                {cards.map((item, index) => <span key={item.topic} className={index <= cardIndex ? "is-active" : ""} />)}
+                {cards.map((_, index) => <span key={index} className={index <= cardIndex ? "is-active" : ""} />)}
               </div>
             </div>
             <div className="practice-heading">
@@ -213,8 +252,8 @@ export function StudyApp({ cards: initialCards }: { cards: StudyDeck }) {
             <div className="complete-burst" aria-hidden="true"><span>✦</span><i>✳</i><b>·</b></div>
             <p className="eyebrow">SESSION COMPLETE</p>
             <h1 id="complete-title">Good work.<br /><em>It adds up.</em></h1>
-            <p className="complete-copy">You opened {cardsSeen} of {cards.length} sample ideas. This preview does not save progress.</p>
-            <div className="complete-stats"><div><strong>{cardsSeen}</strong><span>sample ideas opened</span></div></div>
+            <p className="complete-copy">You opened {cardsSeen} of {cards.length} {ideaLabel}{cards.length === 1 ? "" : "s"}. This preview does not save progress.</p>
+            <div className="complete-stats"><div><strong>{cardsSeen}</strong><span>{ideaLabel}{cardsSeen === 1 ? "" : "s"} opened</span></div></div>
             <button className="primary-button" type="button" onClick={() => setScreen("home")}>Back to home <span aria-hidden="true">→</span></button>
           </section>
         )}
