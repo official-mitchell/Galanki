@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { HeroBackdrop } from "./HeroBackdrop";
 
 type Screen = "home" | "practice" | "complete";
 type AnswerFeedback = "got_it" | "again" | null;
@@ -119,10 +120,13 @@ export function StudyApp() {
       <div className="app-content">
         {screen === "home" && (
           <section className="home-screen page-enter" id="home" aria-labelledby="welcome-title">
-            <div className="welcome-copy">
-              <p className="eyebrow"><span className="eyebrow-line" /> A GOOD DAY TO LEARN</p>
-              <h1 id="welcome-title">A little more<br /><em>clicked</em> today.</h1>
-              <p className="welcome-subtitle">Small steps make a strong foundation. Pick up right where you left off.</p>
+            <div className="hero">
+              <HeroBackdrop />
+              <div className="welcome-copy">
+                <p className="eyebrow"><span className="eyebrow-line" /> A GOOD DAY TO LEARN</p>
+                <h1 id="welcome-title">A little more<br /><em>clicked</em> today.</h1>
+                <p className="welcome-subtitle">Small steps make a strong foundation. Pick up right where you left off.</p>
+              </div>
             </div>
 
             <section className="daily-card" aria-label="Today's learning progress">

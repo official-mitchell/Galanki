@@ -1,6 +1,6 @@
 # Source to recall: Three.js animation sketch
 
-An independent prototype. Nothing in the Galanki app imports it. All shapes are generic and fictional.
+The standalone prototype. The app uses its own copy in `src/components/source-to-recall/`, shown behind the home hero. All shapes are generic and fictional.
 
 **The one idea:** a practice question always leads back to the exact line it came from.
 
@@ -51,7 +51,7 @@ There is one accent. The Figma file and the shipped app disagree, so both are in
 
 ## Add it to the app later
 
-Not done here. The app has no `three` dependency today.
+Done: see `src/components/HeroBackdrop.tsx`. These were the original steps.
 
 1. Run `npm install three@0.188.0` in the app.
 2. Copy `src/` to `src/components/source-to-recall/`.
