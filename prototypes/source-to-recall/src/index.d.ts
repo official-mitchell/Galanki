@@ -3,7 +3,7 @@ export interface Palette {
   evidence: string; ink: string; accent: string; shadow: string;
 }
 export interface Options {
-  /** Overrides on top of `figmaLight`. */
+  /** Overrides on top of `repoCurrent`. */
   palette?: Partial<Palette>;
   /** 'auto' switches to 'tall' when the container is narrower than it is high. */
   layout?: 'auto' | 'wide' | 'tall';

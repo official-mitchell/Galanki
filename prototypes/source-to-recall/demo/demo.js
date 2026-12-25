@@ -1,8 +1,8 @@
 import { createSourceToRecall, repoCurrent, figmaLight } from '../src/index.js';
 
-// ?palette=repo uses today's app colours. ?t=7.75 holds one moment.
+// ?palette=figma uses the Figma mock colours. ?t=7.75 holds one moment.
 const params = new URLSearchParams(location.search);
-const palette = params.get('palette') === 'repo' ? repoCurrent : figmaLight;
+const palette = params.get('palette') === 'figma' ? figmaLight : repoCurrent;
 const held = params.get('t');
 const stage = document.getElementById('stage');
 document.body.style.background = palette.background;

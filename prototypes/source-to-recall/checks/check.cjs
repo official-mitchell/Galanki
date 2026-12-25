@@ -32,7 +32,7 @@ const probe = (times) => {
   }
   const diff = (a, b) => { const p = grab(a); const q = grab(b); let n = 0; for (let i = 0; i < p.length; i++) n = Math.max(n, Math.abs(p[i] - q[i])); return n; };
   const d = grab(7.75); let accent = 0;
-  for (let i = 0; i < d.length; i += 4) if (d[i] === 0x28 && d[i + 1] === 0x55 && d[i + 2] === 0xd9) accent++;
+  for (let i = 0; i < d.length; i += 4) if (d[i] === 0xdc && d[i + 1] === 0x79 && d[i + 2] === 0x5c) accent++;
   return { edge, seam: diff(0, 9.99999), accent, bg: [...bg] };
 };
 
@@ -62,7 +62,7 @@ const probe = (times) => {
     const p = await page.evaluate(probe, times);
     check(`${name}: nothing touches the canvas edge in 40 frames`, p.edge === 0, `${p.edge} px`);
     check(`${name}: loop start equals loop end`, p.seam <= 2, `max channel difference ${p.seam}`);
-    check(`${name}: accent renders as exact #2855D9`, p.accent > 50, `${p.accent} px`);
+    check(`${name}: accent renders as exact #DC795C`, p.accent > 50, `${p.accent} px`);
     if (cols) {
       const images = [];
       for (let i = 0; i < 8; i++) {
@@ -104,8 +104,8 @@ const probe = (times) => {
   check('24 mount/dispose cycles release every canvas and WebGL context', gone.lost === 24 && gone.canvases === 0, JSON.stringify(gone));
   await page.close();
 
-  const repo = await open({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }, '?palette=repo&t=7.75');
-  await repo.screenshot({ path: path.join(shots, 'desktop-still-repo-palette.png') });
+  const repo = await open({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }, '?palette=figma&t=7.75');
+  await repo.screenshot({ path: path.join(shots, 'desktop-still-figma-palette.png') });
   check('no console errors or warnings', problems.length === 0, [...new Set(problems)].slice(0, 3).join(' | '));
   await browser.close(); server.close();
   fs.writeFileSync(path.join(__dirname, 'results.txt'), report.join('\n') + '\n');

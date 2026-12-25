@@ -3,7 +3,7 @@ import {
   Mesh, MeshBasicMaterial, MeshLambertMaterial, PCFShadowMap, PerspectiveCamera,
   PlaneGeometry, Scene, ShadowMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
-import { figmaLight } from './palettes.js';
+import { repoCurrent } from './palettes.js';
 
 export const DURATION = 10; // seconds, one seamless loop
 export const STILL_TIME = 7.75; // composed frame used for prefers-reduced-motion
@@ -166,7 +166,7 @@ export function createSourceToRecall(container, options = {}) {
     palette: paletteOption, layout = 'auto', transparent = false, autoplay = true,
     reducedMotion = 'auto', maxPixelRatio = 2, label = '',
   } = options;
-  const palette = { ...figmaLight, ...paletteOption };
+  const palette = { ...repoCurrent, ...paletteOption };
 
   const renderer = new WebGLRenderer({ antialias: true, alpha: transparent, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true;

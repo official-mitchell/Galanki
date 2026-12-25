@@ -3,7 +3,7 @@
  * One accent per palette. Everything else is a neutral.
  */
 
-/** Figma "Galanki tokens key", Light mode (node 8:7). Default. */
+/** Figma "Galanki tokens key", Light mode (node 8:7). Alternative. */
 export const figmaLight = {
   background: '#F7FAFE', // color/bg/page, paper/50
   surface: '#FFFFFF', // color/bg/surface, white
@@ -15,7 +15,7 @@ export const figmaLight = {
   shadow: '#071A3C', // PROVISIONAL: navy/950 at low opacity; Figma shadow not sampled
 };
 
-/** Colours the app ships today: src/app/globals.css at c7d948d. */
+/** Colours the app ships today: src/app/globals.css at c7d948d. Default. */
 export const repoCurrent = {
   background: '#F4F1E8', // --paper
   surface: '#FCFBF7', // --paper-white

@@ -12,7 +12,7 @@ Open `dist/source-to-recall-demo.html` in a browser (one file, works offline). O
 npm ci && npm run build && npm run serve
 ```
 
-Then open http://127.0.0.1:4178. Add `?palette=repo` for the colours the app ships today, or `?t=7.75` to hold one moment.
+Then open http://127.0.0.1:4178. Add `?palette=figma` for the Figma mock colours, or `?t=7.75` to hold one moment.
 
 ## The 10-second loop
 
@@ -29,9 +29,9 @@ Eight frames were reviewed at 1280×720 and 375×667. The main weakness was the 
 
 ## Colours
 
-There is one accent. The Figma file and the shipped app disagree, so both are included.
+There is one accent. The Figma file and the shipped app disagree, so both are included. The default is the app's forest and coral, chosen by the project owner.
 
-| Role | `figmaLight` (default) | Figma token | `repoCurrent` | `globals.css` |
+| Role | `figmaLight` | Figma token | `repoCurrent` (default) | `globals.css` |
 |---|---|---|---|---|
 | background | `#F7FAFE` | color/bg/page | `#F4F1E8` | --paper |
 | surface | `#FFFFFF` | color/bg/surface | `#FCFBF7` | --paper-white |
@@ -42,9 +42,10 @@ There is one accent. The Figma file and the shipped app disagree, so both are in
 
 **Provisional, needs a design decision:**
 
-- Which palette is current: Figma's navy and blue, or the app's forest and coral.
-- Blue as the accent. Figma also has violet and teal accents, and uses violet with a dashed outline for "not tested yet". The empty answer slot is dashed but neutral, to keep one accent.
-- Using the border and disabled-text colours as fills for the tray and text lines.
+- The Figma tokens still show navy and blue, so the mocks and this default differ.
+- The empty answer slot is dashed but neutral, to keep one accent.
+- The evidence-line colour `#9DB2A1` is a one-off value in `globals.css`, not a named variable.
+- Using the line colour as a fill for the tray and text lines.
 - Shadow colour and strength, corner radii and all timing. These were chosen by eye.
 - The question mark. It is a drawn shape, not a word, but it is still a written symbol.
 
