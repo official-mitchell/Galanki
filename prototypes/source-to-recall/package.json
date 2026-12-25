@@ -1,0 +1,14 @@
+{
+  "name": "galanki-source-to-recall-sketch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Three.js animation prototype. Not wired into the Galanki app.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs --serve",
+    "check": "node checks/check.cjs"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

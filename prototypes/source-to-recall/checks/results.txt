@@ -1,0 +1,22 @@
+PASS  desktop: page has no overflow  (x 0, y 0)
+PASS  desktop: nothing touches the canvas edge in 40 frames  (0 px)
+PASS  desktop: loop start equals loop end  (max channel difference 1)
+PASS  desktop: accent renders as exact #2855D9  (22459 px)
+PASS  phone-375: page has no overflow  (x 0, y 0)
+PASS  phone-375: nothing touches the canvas edge in 40 frames  (0 px)
+PASS  phone-375: loop start equals loop end  (max channel difference 1)
+PASS  phone-375: accent renders as exact #2855D9  (5647 px)
+PASS  phone-320: page has no overflow  (x 0, y 0)
+PASS  phone-320: nothing touches the canvas edge in 40 frames  (0 px)
+PASS  phone-320: loop start equals loop end  (max channel difference 1)
+PASS  phone-320: accent renders as exact #2855D9  (4028 px)
+PASS  landscape-phone: page has no overflow  (x 0, y 0)
+PASS  landscape-phone: nothing touches the canvas edge in 40 frames  (0 px)
+PASS  landscape-phone: loop start equals loop end  (max channel difference 1)
+PASS  landscape-phone: accent renders as exact #2855D9  (6451 px)
+PASS  plays by default
+PASS  reduced motion stops on one still, live  (t=7.75)
+PASS  playback resumes when the setting is turned off
+PASS  resizes with its container  (1000, 1000, 1000)
+PASS  24 mount/dispose cycles release every canvas and WebGL context  ({"lost":24,"canvases":0})
+PASS  no console errors or warnings
